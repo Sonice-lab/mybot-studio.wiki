@@ -1,4 +1,8 @@
+[🏠 Home](Home) · [🗺️ 전체-구조](전체-구조) · [💻 개발-환경-세팅](개발-환경-세팅)
+
 # CI/CD (GitHub Actions)
+
+> 🗺️ 로컬 → GitHub → Docker Hub → EC2로 이어지는 전체 그림은 [전체-구조](전체-구조)에 있습니다.
 
 > **한 줄 요약**: EC2와 CI/CD는 충돌하지 않습니다.
 > **EC2는 앱이 돌아가는 장소**, **CI/CD는 코드를 검사하고 그 장소까지 보내는 방법**입니다. CD가 배포하는 목적지가 바로 EC2예요.
@@ -25,11 +29,12 @@
 | 시점 | 하는 일 | 필요한 것 |
 | --- | --- | --- |
 | 1주차 (12/3~12/4) | **CI** 적용 | GitHub 저장소만 있으면 됨 (EC2 필요 없음) |
-| 3주차 전반 | **EC2** 준비 + 손으로 한 번 배포해 접속 확인 | AWS 계정, Docker |
+| 2주차 금 (12/11) | **EC2 리허설**: 예산 알림 → EC2 생성 → 뼈대 앱을 손으로 한 번 배포해 접속 확인 | AWS 계정, Docker |
+| 3주차 전반 | 로컬에서 앱 컨테이너 확인 → **실제 기능으로 수동 배포** | 리허설한 EC2 |
 | 3주차 후반 | 손으로 하던 배포를 **CD**로 자동화 → `v0.1` | EC2가 먼저 준비돼 있어야 함 |
 | 4주차 목 | 발표 최종본 `v1.0` 배포 | — |
 
-> ⚠️ **순서가 중요합니다.** EC2 → 수동 배포 확인 → CD 자동화.
+> ⚠️ **순서가 중요합니다.** EC2 리허설 → 수동 배포 확인 → CD 자동화.
 > 처음부터 CD로만 하면, 오류가 났을 때 서버 문제인지 자동화 설정 문제인지 구분하기 어렵습니다.
 
 ### 자주 하는 오해
@@ -67,24 +72,24 @@
 
 ## 팀장 설정 (1주차 CI)
 
-1. Spring Boot 프로젝트를 만들고 `.github/workflows/ci.yml` 커밋 (PR로)
-2. 테스트 PR 하나를 올려 Actions가 성공하는지 확인
-3. Settings → Branches → `main` 보호 규칙
-   - Require a pull request before merging (승인 1명)
-   - Require status checks to pass → `build` 선택
-4. 테스트는 H2로 돌도록 `src/test/resources/application.yml`(또는 test 프로필)을 H2로 설정
+1. (화 12/1 뼈대 PR에 포함) 테스트가 H2로 돌도록 `src/test/resources/application.yml`을 H2로 설정 → Docker 없이도 `./gradlew build` 성공
+2. `.github/workflows/ci.yml`을 PR로 추가 → PR 화면에서 **CI / build** 검사가 초록으로 뜨는지 확인
+3. Settings → Rules → Rulesets → **`main 보호`** → Require status checks to pass → **Add checks → `build`** 추가 (기존 `approval-rule`과 함께 2개) → Save changes
 
 ## 팀장 설정 (3주차 CD)
 
-1. `build.gradle`에 jar 이름 고정
+1. `build.gradle`에 jar 이름 고정 (화 12/1 뼈대 PR에 포함)
    ```groovy
    bootJar { archiveFileName = 'app.jar' }
    jar { enabled = false }
    ```
-2. 저장소 루트에 `Dockerfile`, `docker-compose.prod.yml` 추가 (PR로)
+2. 저장소 루트의 `Dockerfile`, `docker-compose.prod.yml` 확인 (11/29 업로드 완료, MySQL 설정은 로컬 `docker-compose.yml`과 같게 유지)
+   - 배포 전 로컬 확인: `.\gradlew.bat bootJar` → `docker compose --profile app up -d --build` → `http://localhost:8080`
 3. Docker Hub 계정 → Access Token 발급 → 저장소(예: `team-project`) 생성
 4. EC2 준비
-   - Ubuntu 인스턴스, 보안 그룹 인바운드 22(SSH, 내 IP), 80(HTTP) 열기
+   - **먼저** Billing → Budgets 예산 알림 설정 (아래 "AWS 비용")
+   - Ubuntu 인스턴스. 앱 + MySQL을 함께 띄우므로 **메모리 2GB급(small)** 권장, 1GB(micro)라면 스왑 2GB 추가
+   - 보안 그룹 인바운드 22(SSH, 내 IP), 80(HTTP) 열기
    - Docker, Docker Compose 플러그인 설치
    - `/home/ubuntu/app/.env` 파일 직접 작성 (DB 이름·사용자·비밀번호). **저장소에 올리지 않기**
 5. GitHub Secrets 등록 (Settings → Secrets and variables → Actions)
@@ -110,7 +115,9 @@
 
 우리 프로젝트는 RDS를 쓰지 않고, EC2 한 대에서 앱과 MySQL을 `docker-compose.prod.yml`로 함께 띄웁니다.
 
+- MySQL 설정(`mysql:8.0`, `utf8mb4`, `Asia/Seoul`)은 로컬 개발용 `docker-compose.yml`과 같습니다. 로컬에서 되면 서버에서도 됩니다.
 - 데이터는 Docker 볼륨(`mysql-data`)에 저장돼서 컨테이너를 재시작하거나 새 버전을 배포해도 남아 있습니다.
+- 파일 업로드 기능을 만들면 업로드 폴더도 **볼륨으로 연결**해야 재배포 때 파일이 사라지지 않습니다 (3주차에 compose에 추가).
 - **EC2 인스턴스를 삭제(Terminate)하면 DB도 함께 사라집니다.** 지우기 전에 반드시 백업하세요.
 - MySQL 포트(3306)는 보안 그룹에서 열지 않습니다. 앱 컨테이너만 내부 네트워크로 접속합니다.
 - 큰 배포(`v0.x` → `v1.0`) 전에 백업:
@@ -123,7 +130,7 @@
 
 ## AWS 비용
 
-- EC2를 만들기 **전에** Billing → Budgets에서 예산 알림(예: $10)을 설정합니다.
+- EC2를 만들기 **전에**(2주차 금 리허설 시작 전) Billing → Budgets에서 예산 알림(예: $10)을 설정합니다.
 - 크레딧 잔액은 Billing → Credits에서 확인합니다.
 - 발표가 끝나면 시연 자료를 확보한 뒤 EC2를 정리합니다. 탄력적 IP나 EBS 볼륨이 남아 있으면 요금이 나올 수 있습니다.
 

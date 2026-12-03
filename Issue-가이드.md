@@ -83,6 +83,8 @@ Issue 1장은 **반나절~하루, 길어도 1~2일** 안에 끝나는 크기로 
 | 완료 조건 | 끝났다고 판단할 기준. 정상 흐름과 예외 흐름(권한 없음, 잘못된 입력 등)을 같이 적습니다 |
 | 마감일 | 예: `12/10` |
 
+> 📐 관련 설계 문서(기능 ID·API·테이블·화면)는 [설계 문서 목록](https://github.com/Sonice-lab/mybot-studio/blob/dev/docs/README.md)에서 찾아 링크를 붙입니다.
+
 다른 팀원의 코드와 연결되는 작업은 **합의 내용을 비워 두지 않습니다.** 작업 전에 상대 담당자와 맞춘 내용을 적어 둡니다. 담당자의 파일은 합의 없이 직접 고치지 않습니다 ([충돌 방지 규칙](Git-가이드#충돌-방지-규칙)).
 
 ```markdown
@@ -174,5 +176,6 @@ PostService.java:42 — 댓글이 남아 있으면 외래키 제약으로 삭제
 
 ## 📚 참고 문서
 
+- [설계 문서 목록 (docs/README.md)](https://github.com/Sonice-lab/mybot-studio/blob/dev/docs/README.md) — 이슈에 붙일 설계 문서 링크 찾기
 - [GitHub Projects 공식 문서](https://docs.github.com/en/issues/planning-and-tracking-with-projects)
 - [Issue와 PR 연결하기](https://docs.github.com/en/issues/tracking-your-work-with-issues/linking-a-pull-request-to-an-issue)

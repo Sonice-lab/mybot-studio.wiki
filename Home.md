@@ -16,6 +16,8 @@
 | [코딩-컨벤션](코딩-컨벤션) | 이름 규칙(DTO 축약 등), 실행 프로필, 커밋 전 보안 체크리스트 |
 | [트러블슈팅](트러블슈팅) | Spring·JPA·DB·Docker·AWS 오류와 해결 기록 (새로 겪은 문제 기록) |
 | [CI-CD](CI-CD) | PR 자동 빌드(CI), 태그 기반 배포(CD) 흐름과 설정 방법 |
+| [📐 설계 문서 목록](https://github.com/Sonice-lab/mybot-studio/blob/dev/docs/README.md) | 저장소 `docs/README.md` — 설계 문서 11종, ID(AC·F·BR·API·SEC·화면) 위치, 모듈별 관련 문서 링크. **이슈에 설계 문서 링크를 걸 때 여기서 찾습니다** |
+| [Git 규칙 한 장 요약](https://github.com/Sonice-lab/mybot-studio/blob/dev/docs/git-workflow.md) | 저장소 `docs/git-workflow.md` — 이슈·브랜치·커밋·PR·승인·CI 규칙 요약 |
 
 ## 팀 규칙 요약
 

@@ -505,3 +505,4 @@ git switch f/12-게시글-수정       # 4. 작업 브랜치에서 이어서 작
 
 - [Git 공식 문서 (한국어)](https://git-scm.com/book/ko/v2)
 - [작업-순서](작업-순서) — Issue 확인부터 머지까지의 전체 흐름
+- [Git 규칙 한 장 요약 (docs/git-workflow.md)](https://github.com/Sonice-lab/mybot-studio/blob/dev/docs/git-workflow.md) — 이 가이드 1부를 표로 줄인 요약본
